@@ -6,7 +6,7 @@ selection of the study population.
 
 | Folder | Content |
 |---|---|
-| `RQ1/` | 5 skills drawn at random from the skills that declare a license of their own: CSV, zip of the skill files, guide |
+| `RQ1/` | 5 skills that declare a license in their own files, drawn at random by where the license is found: 2 in the `license:` field of SKILL.md, 2 in a license file in the skill folder, 1 in a README or package manifest in the skill folder. All 5 sit in a subfolder of their repository, so the zip holds only the skill's own files. CSV, zip of the skill files, guide |
 | `RQ2/` | 8 skill locations: 5 conflicts between the skill and its repository (one per repository) and 3 that do not conflict (identical or different but compatible); all 8 were confirmed in the manual validation. CSV, zip of the skill and repository files, guide, and `license_compatibility/` with the OSADL matrix and the Creative Commons charts used for the labels (sources and licenses in `SOURCES.txt`) |
 | `RQ3/` | 8 skills found in two or more repositories: 5 that lose their license in some copies and 3 that keep it in every copy. CSVs of the skills and of their copies, zip of all copies, guide |
 | `scripts/` | the scripts of the study: preprocessing, RQ1, RQ2, RQ3, and the script that drew these samples |
@@ -21,7 +21,7 @@ selection of the study population.
 3. For every row of the CSV file, check the files as the guide describes and fill in the columns starting with
    `your_`. The columns starting with `detected_` give the result of the study.
 
-The samples were drawn with the random seed 2027 by `scripts/check_package/make_check_package.py`.
+The samples were drawn with the random seed 2027 by `scripts/check_package/make_check_package.py`; each research question has its own generator, so RQ1 was redrawn (`--only rq1`) without changing RQ2 and RQ3.
 
 ## Lists of the selection steps (`population/`)
 

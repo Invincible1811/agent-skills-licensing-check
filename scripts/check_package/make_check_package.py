@@ -1,7 +1,10 @@
 """Check package: small samples of RQ1, RQ2 and RQ3 with their files, for a reader who wants to check the results.
 
 Samples (seed 2027)
-    RQ1  5 unique skills drawn at random from the skills whose own files declare a license.
+    RQ1  5 unique skills whose own files declare a license, drawn at random by where the license is found: 2 from the
+         license field of SKILL.md, 2 from a license file in the skill folder, 1 from a README or package manifest in
+         the skill folder. Only skills in a subfolder of the repository are drawn, so that the skill folder and the
+         repository root differ.
     RQ2  5 locations drawn at random from the conflicts confirmed in the manual validation (at most one per
          repository), and 3 locations confirmed
          as not conflicting (one identical, one different but compatible, one of either).
@@ -17,7 +20,9 @@ Outputs (OUT)
 
 Usage
     python licensing/results/make_check_package.py --results licensing/results \\
-        --archive population_archive/population_archive.tar.gz --out <folder>
+        --archive population_archive/population_archive.tar.gz --out <folder> [--only rq1 rq2 rq3]
+
+Each RQ is drawn with its own generator, seeded with 2027, so that one RQ can be redrawn without changing the others.
 """
 import argparse
 import csv
@@ -56,21 +61,29 @@ def write_csv(path, records, extra=()):
             w.writerow({**r, **{e: "" for e in extra}})
 
 
+RQ1_STRATA = (("SKILL.md license field", 2), ("skill folder license file", 2),
+              ("skill folder README or package manifest", 1))
+
+
 def rq1(con, rng):
-    ids = [r[0] for r in con.execute("SELECT skill_id FROM skill WHERE coverage_level IN ('skill license', "
-                                     "'README license') ORDER BY skill_id").fetchall()]
     out = []
-    for i, sid in enumerate(rng.sample(ids, 5), 1):
-        loc = rows(con, "SELECT * FROM loc WHERE skill_id = ? AND coverage_level IN ('skill license', 'README license') "
-                        "ORDER BY repo, skill_path", [sid])
-        l = rng.choice(loc)
+    for found_in, n in RQ1_STRATA:
+        locs = rows(con, "SELECT * FROM loc WHERE license_found_in = ? AND skill_at_repository_root = 'no' "
+                         "ORDER BY skill_id, repo, skill_path", [found_in])
+        by_skill = {}
+        for l in locs:
+            by_skill.setdefault(l["skill_id"], []).append(l)
+        for sid in rng.sample(sorted(by_skill), n):
+            out.append((sid, rng.choice(by_skill[sid])))
+    records = []
+    for i, (sid, l) in enumerate(out, 1):
         name = con.execute("SELECT skill_name FROM skill WHERE skill_id = ?", [sid]).fetchone()[0]
-        out.append({"no": i, "folder_in_zip": f"{i:02d}_{safe(name)}", "skill_name": name, "repo": l["repo"],
+        records.append({"no": i, "folder_in_zip": f"{i:02d}_{safe(name)}", "skill_name": name, "repo": l["repo"],
                     "skill_path": l["skill_path"], "detected_coverage_level": l["coverage_level"],
                     "detected_license": l["license"], "detected_license_found_in": l["license_found_in"],
                     "detected_license_file": l["license_file"], "detected_all_licenses": l["all_licenses_found"],
                     "skill_id": sid})
-    return out
+    return records
 
 
 def rq2(con, rng, validation):
@@ -167,6 +180,8 @@ def main():
     ap.add_argument("--results", type=pathlib.Path, required=True, help="licensing/results")
     ap.add_argument("--archive", type=pathlib.Path, required=True, help="population_archive.tar.gz")
     ap.add_argument("--out", type=pathlib.Path, required=True, help="output folder")
+    ap.add_argument("--only", nargs="+", choices=("rq1", "rq2", "rq3"), default=["rq1", "rq2", "rq3"],
+                    help="research questions to draw (default: all)")
     args = ap.parse_args()
     r = args.results
     con = duckdb.connect()
@@ -177,34 +192,37 @@ def main():
     con.execute(f"CREATE TABLE rq3c AS SELECT * FROM {csv_src(r / 'rq3' / 'rq3_all_copies.csv')}")
     con.execute(f"CREATE TABLE files AS SELECT * FROM read_parquet('{r / 'license_detection' / 'all_skill_files_with_licenses.parquet'}')")
 
-    rng = random.Random(SEED)
-    s1 = rq1(con, rng)
-    s2 = rq2(con, rng, r / "validation")
-    s3, c3 = rq3(con, rng)
-    for d in ("RQ1", "RQ2", "RQ3"):
-        (args.out / d).mkdir(parents=True, exist_ok=True)
-    write_csv(args.out / "RQ1" / "rq1_skills.csv", s1,
-              ["your_license", "your_license_file", "agrees_with_detected (yes/no)", "your_notes"])
-    write_csv(args.out / "RQ2" / "rq2_locations.csv", s2,
-              ["your_skill_license", "your_repository_licenses", "your_label", "agrees_with_detected (yes/no)",
-               "your_notes"])
-    write_csv(args.out / "RQ3" / "rq3_skills.csv", s3,
-              ["your_license_label", "agrees_with_detected (yes/no)", "your_notes"])
-    write_csv(args.out / "RQ3" / "rq3_copies.csv", c3, ["your_license_of_this_copy", "your_notes"])
-
-    jobs = {
-        args.out / "RQ1" / "rq1_skills.zip": plan(con, [(x["folder_in_zip"], x["skill_id"], x["repo"], x["skill_path"])
-                                                         for x in s1], OWN),
-        args.out / "RQ2" / "rq2_locations.zip": plan(con, [(x["folder_in_zip"], x["skill_id"], x["repo"],
-                                                            x["skill_path"]) for x in s2], OWN + REPOSITORY),
-        args.out / "RQ3" / "rq3_skills.zip": plan(con, [(c["folder_in_zip"].split("/")[0],
-                                                         next(s["skill_id"] for s in s3 if s["no"] == c["no"]),
-                                                         c["repo"], c["skill_path"]) for c in c3], OWN),
-    }
+    jobs = {}
+    if "rq1" in args.only:
+        s1 = rq1(con, random.Random(SEED))
+        (args.out / "RQ1").mkdir(parents=True, exist_ok=True)
+        write_csv(args.out / "RQ1" / "rq1_skills.csv", s1,
+                  ["your_license", "your_license_file", "agrees_with_detected (yes/no)", "your_notes"])
+        jobs[args.out / "RQ1" / "rq1_skills.zip"] = plan(
+            con, [(x["folder_in_zip"], x["skill_id"], x["repo"], x["skill_path"]) for x in s1], OWN)
+        print(f"RQ1: {len(s1)} skills")
+    if "rq2" in args.only:
+        s2 = rq2(con, random.Random(SEED), r / "validation")
+        (args.out / "RQ2").mkdir(parents=True, exist_ok=True)
+        write_csv(args.out / "RQ2" / "rq2_locations.csv", s2,
+                  ["your_skill_license", "your_repository_licenses", "your_label", "agrees_with_detected (yes/no)",
+                   "your_notes"])
+        jobs[args.out / "RQ2" / "rq2_locations.zip"] = plan(
+            con, [(x["folder_in_zip"], x["skill_id"], x["repo"], x["skill_path"]) for x in s2], OWN + REPOSITORY)
+        print(f"RQ2: {len(s2)} locations")
+    if "rq3" in args.only:
+        s3, c3 = rq3(con, random.Random(SEED))
+        (args.out / "RQ3").mkdir(parents=True, exist_ok=True)
+        write_csv(args.out / "RQ3" / "rq3_skills.csv", s3, ["your_license_label", "agrees_with_detected (yes/no)",
+                                                            "your_notes"])
+        write_csv(args.out / "RQ3" / "rq3_copies.csv", c3, ["your_license_of_this_copy", "your_notes"])
+        jobs[args.out / "RQ3" / "rq3_skills.zip"] = plan(
+            con, [(c["folder_in_zip"].split("/")[0], next(s["skill_id"] for s in s3 if s["no"] == c["no"]),
+                   c["repo"], c["skill_path"]) for c in c3], OWN)
+        print(f"RQ3: {len(s3)} skills, {len(c3)} copies")
     counts = write_zips(args.archive, jobs)
     for p, n in counts.items():
         print(f"{p.name}: {n} files")
-    print(f"RQ1: {len(s1)} skills; RQ2: {len(s2)} locations; RQ3: {len(s3)} skills, {len(c3)} copies")
 
 
 if __name__ == "__main__":
