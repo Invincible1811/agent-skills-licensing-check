@@ -12,6 +12,7 @@ selection of the study population.
 | `scripts/` | the scripts of the study: preprocessing, RQ1, RQ2, RQ3, and the script that drew these samples |
 | `population/` | one list per step of the selection of the study population |
 | `paper/` | the current draft of the paper (PDF) |
+| `second_annotator/` | material for the second annotator: for each research question, a blank annotation sheet, the annotation guide and a zip of the items (25 RQ1 skills, 31 RQ2 locations, 11 RQ3 skills, a random 10% of each validation sample drawn within each label). The sheets hold neither the first annotator's labels nor the tool's |
 
 ## How to check a sample
 
