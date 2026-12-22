@@ -21,7 +21,7 @@ selection of the study population.
 3. For every row of the CSV file, check the files as the guide describes and fill in the columns starting with
    `your_`. The columns starting with `detected_` give the result of the study.
 
-The samples were drawn with the random seed 2027 by `scripts/check_package/make_check_package.py`; each research question has its own generator, so RQ1 was redrawn (`--only rq1`) without changing RQ2 and RQ3.
+The samples were drawn with the random seed 2027 by `scripts/check_package/make_check_package.py`. RQ1 was redrawn with the current version (`--only rq1`), in which each research question has its own generator; the RQ2 and RQ3 samples come from the first version, in which the three draws shared one generator, and are not reproduced by a full run of the current version.
 
 ## Lists of the selection steps (`population/`)
 
