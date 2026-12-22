@@ -11,6 +11,7 @@ selection of the study population.
 | `RQ3/` | 8 skills found in two or more repositories: 5 that lose their license in some copies and 3 that keep it in every copy. CSVs of the skills and of their copies, zip of all copies, guide |
 | `scripts/` | the scripts of the study: preprocessing, RQ1, RQ2, RQ3, and the script that drew these samples |
 | `population/` | one list per step of the selection of the study population |
+| `paper/` | the current draft of the paper (PDF) |
 
 ## How to check a sample
 
