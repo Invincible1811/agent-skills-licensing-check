@@ -1,0 +1,12 @@
+step,unit_of_the_list,skill_files_or_locations,unique_skills,repositories
+step01_all,unique skills,3334508,1697401,253408
+step02_usable,unique skills,3334380,1697293,253407
+step03_readable,unique skills,3334320,1697233,253403
+step04_valid,unique skills,3065290,1511056,237719
+step05_deduplicated,unique skills,3065290,1511056,237719
+step06_english,unique skills,2747982,1294737,210640
+step07_not_fork,skill locations,2747974,1294734,210637
+step08_min_stars,skill locations,705868,416076,28217
+step09_not_archived,skill locations,681782,396167,27818
+step10_not_collection,skill locations,601122,356707,27245
+step11_not_outlier,skill locations,83194,76995,24102

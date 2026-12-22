@@ -1,0 +1,9 @@
+no,folder_in_zip,skill_name,number_of_copies,detected_license_label,detected_licenses,copies_with_license,copies_without_license,detected_causes_of_missing_license,detected_files_label,skill_id,your_license_label,agrees_with_detected (yes/no),your_notes
+1,01_frontend-design,frontend-design,30,license missing in some copies,Apache-2.0,29,1,license file missing: 1,files missing in some copies,5be498e2585843c7137bf9a74e262f57415de5ce,,,
+2,02_skill-installer,skill-installer,2,license missing in some copies,Apache-2.0,1,1,license file missing: 1,files missing in some copies,857c32d0feac93d984e06fbc7c3c5658b9aa2751,,,
+3,03_skill-creator,skill-creator,4,license missing in some copies,Apache-2.0,3,1,license file missing: 1,files missing in some copies,ad1e2c147fb4d710e02c73214f75c93a4511bc1a,,,
+4,04_swiftui-expert-skill,swiftui-expert-skill,2,license missing in some copies,MIT,1,1,license file missing: 1,files missing in some copies,851f875887b59ca4e9f9cac1ea1af9e71c7f3295,,,
+5,05_webapp-testing,webapp-testing,21,license missing in some copies,Apache-2.0,19,2,license file missing: 2,files missing in some copies,4726215301db64a0cc4d41fc3219c61f37a30f4a,,,
+6,06_frontend-design,frontend-design,2,same license in every copy,Apache-2.0,2,0,,same files,fceaa830b03617c1406ce45a749c94dac59ef37f,,,
+7,07_browser-tools,browser-tools,2,same license in every copy,MIT,2,0,,same files,e50145ebe60c2185656f24d7f2a3cc9866913681,,,
+8,08_prisma-client-api,prisma-client-api,2,same license in every copy,MIT,2,0,,same files,8325eeacef87ad044d0b0b88021f1624bf8361ea,,,

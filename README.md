@@ -1,0 +1,51 @@
+# Licensing of agent skills: material for checking the results
+
+This repository holds small samples of the three research questions with the files of the skills, a guide for
+checking each sample, the scripts of the study, and the lists of skills that remain after each step of the
+selection of the study population.
+
+| Folder | Content |
+|---|---|
+| `RQ1/` | 5 skills drawn at random from the skills that declare a license of their own: CSV, zip of the skill files, guide |
+| `RQ2/` | 8 skill locations: 5 conflicts between the skill and its repository (one per repository) and 3 that do not conflict (identical or different but compatible); all 8 were confirmed in the manual validation. CSV, zip of the skill and repository files, guide |
+| `RQ3/` | 8 skills found in two or more repositories: 5 that lose their license in some copies and 3 that keep it in every copy. CSVs of the skills and of their copies, zip of all copies, guide |
+| `scripts/` | the scripts of the study: preprocessing, RQ1, RQ2, RQ3, and the script that drew these samples |
+| `population/` | one list per step of the selection of the study population |
+
+## How to check a sample
+
+1. Open the guide of the folder (`rq1_check_guide.pdf`, `rq2_check_guide.pdf` or `rq3_check_guide.pdf`).
+2. Unzip the zip file and open the folder in VS Code or another editor. Folders starting with a dot (`.claude`,
+   `.agents`) are hidden in Finder and Windows Explorer but visible in an editor.
+3. For every row of the CSV file, check the files as the guide describes and fill in the columns starting with
+   `your_`. The columns starting with `detected_` give the result of the study.
+
+The samples were drawn with the random seed 2027 by `scripts/check_package/make_check_package.py`.
+
+## Lists of the selection steps (`population/`)
+
+`filtering_funnel.csv` is Table I of the study. Each `stepNN_*.csv.gz` lists what remains after that step:
+
+| File | Step | One row per |
+|---|---|---|
+| `step01_all` | all skill files of the dataset | unique skill |
+| `step02_usable` | file available (not missing or quarantined) | unique skill |
+| `step03_readable` | skill file found and read | unique skill |
+| `step04_valid` | valid header (name and description) and at least 20 words | unique skill |
+| `step05_deduplicated` | one row per unique skill text | unique skill |
+| `step06_english` | English, language confidence at least 0.5 | unique skill |
+| `step07_not_fork` | repository is not a fork | skill location |
+| `step08_min_stars` | repository has at least 10 stars | skill location |
+| `step09_not_archived` | repository is not archived | skill location |
+| `step10_not_collection` | repository is not a skill collection | skill location |
+| `step11_not_outlier` | repository has at most 16 skills (Tukey's upper fence) | skill location |
+
+A unique skill is identified by `skill_id`, the Git blob hash of its skill file. A skill location is a skill file
+in one repository (`skill_id`, `repo`, `skill_path`); steps 7 to 11 remove repositories, so their lists hold
+locations. `step_counts.csv` gives the size of every list and was produced by
+`scripts/preprocessing/make_funnel_lists.py`.
+
+The numbers of unique skills match Table I at every step. The check that a skill file was found in the file archive
+(step 3) can only be approximated here, as the list of archive paths is not kept. Hence steps 3 to 7 count three to
+four more repositories than Table I, and the last list holds one more location than the study population
+(83,194 against 83,193): `neynarxyz/neynar-deploy`, `skill.md`, whose file was not found in the archive.
