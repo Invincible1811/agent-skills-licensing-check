@@ -1,0 +1,9 @@
+rq,sample_no,adjudicated_label,reason
+rq2,11,compatibility unknown,Apache-2.0 inside CC-BY-4.0: neither the OSADL matrix nor the Creative Commons chart covers the pair
+rq2,13,compatibility unknown,CC-BY-4.0 inside MIT: neither the OSADL matrix nor the Creative Commons chart covers the pair
+rq2,37,compatibility unknown,MIT inside CC-BY-NC-SA-4.0: neither the OSADL matrix nor the Creative Commons chart covers the pair
+rq2,41,different but compatible,a GPL-3.0-or-later skill can be included in a GPL-3.0 repository; the round-1 label stands
+rq2,104,compatibility unknown,CC-BY-SA-4.0 inside MIT-0: neither the OSADL matrix nor the Creative Commons chart covers the pair
+rq2,145,compatibility unknown,the root LICENSE states all rights reserved: the repository declares terms that are not an open license
+rq2,223,compatibility unknown,Apache-2.0 inside CC-BY-4.0: neither the OSADL matrix nor the Creative Commons chart covers the pair
+rq3,5,license missing in some copies,the package.json of one copy declares MIT; the annotation missed it
